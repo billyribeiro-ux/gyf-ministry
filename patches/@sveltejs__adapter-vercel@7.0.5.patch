@@ -1,0 +1,29 @@
+diff --git a/index.js b/index.js
+index a0ae20d7d57c92269adc36d0dc842a4926c33223..161017e4dede65bb567cefd2b332a7c884bad280 100644
+--- a/index.js
++++ b/index.js
+@@ -568,6 +568,24 @@ async function create_function_bundle(builder, entry, dir, config) {
+ 			const match = /Cannot find module '(.+?)' loaded from (.+)/;
+ 			const [, module, importer] = match.exec(error.message) ?? [, error.message, '(unknown)'];
+ 
++			// Sharp 0.35: per-platform optional native binaries and build/WASM metadata
++			// resolved dynamically from sharp's dist files. The binary installed for
++			// the active platform is traced normally; only other platforms' optional
++			// packages and metadata are ignored.
++			const sharp_file = importer.replaceAll('\\', '/');
++			if (
++				/^.*\/sharp\/dist\/libvips\.(c|m)js$/.test(sharp_file) &&
++					/^@img\/sharp-libvips(-dev)?-[^/]+\/(include|cplusplus|lib)$/.test(module)
++			) return;
++			if (
++				/^.*\/sharp\/dist\/utility\.(c|m)js$/.test(sharp_file) &&
++					/^@img\/sharp(-libvips)?-[^/]+\/versions$/.test(module)
++			) return;
++			if (
++				/^.*\/sharp\/dist\/sharp\.(c|m)js$/.test(sharp_file) &&
++					/^@img\/sharp(-libvips)?-[^/]+\/(package|sharp\.node)$/.test(module)
++			) return;
++
+ 			if (is_optional_peer_dependency(module, importer)) return;
+ 
+ 			if (!resolution_failures.has(importer)) {

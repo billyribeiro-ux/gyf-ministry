@@ -351,7 +351,7 @@ export async function ensureDbReady(): Promise<DrizzleDb> {
 	if (initPromise) return initPromise;
 
 	initPromise = (async () => {
-		const instance = createSyncInstance();
+		const instance = dbInstance ?? createSyncInstance();
 		if (pgliteClient) {
 			await pgliteClient.waitReady;
 			await pgliteClient.exec(migrationSql);
