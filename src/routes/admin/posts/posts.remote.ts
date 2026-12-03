@@ -34,18 +34,22 @@ import {
 	updateAuthor,
 	deleteAuthor
 } from '#lib/server/services/authors';
-import type {
-	CategoryCreateInput,
-	CategoryUpdateInput,
-	TagCreateInput,
-	TagUpdateInput
+import {
+	categoryCreateSchema,
+	categoryUpdateSchema,
+	tagCreateSchema,
+	tagUpdateSchema
 } from '#lib/shared/schemas/taxonomy';
-import type { AuthorCreateInput, AuthorUpdateInput } from '#lib/shared/schemas/authors';
-import type {
-	PostCreateInput,
-	PostUpdateInput,
-	PostQuickUpdateInput,
-	PostAutosaveInput
+import { authorCreateSchema, authorUpdateSchema } from '#lib/shared/schemas/authors';
+import {
+	postAutosaveSchema,
+	postCreateSchema,
+	postQuickUpdateSchema,
+	postUpdateSchema,
+	type PostAutosaveInput,
+	type PostCreateInput,
+	type PostQuickUpdateInput,
+	type PostUpdateInput
 } from '#lib/shared/schemas/posts';
 
 async function guardWriteRateLimit(adminId: string): Promise<void> {
@@ -129,7 +133,7 @@ export const checkSlugAvailableRpc = query(
 	}
 );
 
-export const createPostRpc = command('unchecked', async (payload: PostCreateInput) => {
+export const createPostRpc = command(postCreateSchema, async (payload: PostCreateInput) => {
 	try {
 		const event = getRequestEvent();
 		const admin = requireAdmin(event);
@@ -144,7 +148,7 @@ export const createPostRpc = command('unchecked', async (payload: PostCreateInpu
 	}
 });
 
-export const updatePostRpc = command('unchecked', async (payload: PostUpdateInput) => {
+export const updatePostRpc = command(postUpdateSchema, async (payload: PostUpdateInput) => {
 	try {
 		const event = getRequestEvent();
 		const admin = requireAdmin(event);
@@ -159,20 +163,23 @@ export const updatePostRpc = command('unchecked', async (payload: PostUpdateInpu
 	}
 });
 
-export const quickUpdatePostRpc = command('unchecked', async (payload: PostQuickUpdateInput) => {
-	try {
-		const event = getRequestEvent();
-		const admin = requireAdmin(event);
-		await guardWriteRateLimit(admin.id);
-		const post = await quickUpdatePost(payload, admin.id);
-		await getPosts().refresh();
-		return { post };
-	} catch (err) {
-		throwRpcServiceError(err);
+export const quickUpdatePostRpc = command(
+	postQuickUpdateSchema,
+	async (payload: PostQuickUpdateInput) => {
+		try {
+			const event = getRequestEvent();
+			const admin = requireAdmin(event);
+			await guardWriteRateLimit(admin.id);
+			const post = await quickUpdatePost(payload, admin.id);
+			await getPosts().refresh();
+			return { post };
+		} catch (err) {
+			throwRpcServiceError(err);
+		}
 	}
-});
+);
 
-export const autosavePostRpc = command('unchecked', async (payload: PostAutosaveInput) => {
+export const autosavePostRpc = command(postAutosaveSchema, async (payload: PostAutosaveInput) => {
 	try {
 		const event = getRequestEvent();
 		const admin = requireAdmin(event);
@@ -306,12 +313,12 @@ export const getCategoriesRpc = query(async () => {
 	}
 });
 
-export const createCategoryRpc = command('unchecked', async (payload: unknown) => {
+export const createCategoryRpc = command(categoryCreateSchema, async (payload) => {
 	try {
 		const event = getRequestEvent();
 		const admin = requireAdmin(event);
 		await guardWriteRateLimit(admin.id);
-		const category = await createCategory(payload as CategoryCreateInput, admin.id);
+		const category = await createCategory(payload, admin.id);
 		await getPosts().refresh();
 		return { category };
 	} catch (err) {
@@ -319,12 +326,12 @@ export const createCategoryRpc = command('unchecked', async (payload: unknown) =
 	}
 });
 
-export const updateCategoryRpc = command('unchecked', async (payload: unknown) => {
+export const updateCategoryRpc = command(categoryUpdateSchema, async (payload) => {
 	try {
 		const event = getRequestEvent();
 		const admin = requireAdmin(event);
 		await guardWriteRateLimit(admin.id);
-		const category = await updateCategory(payload as CategoryUpdateInput, admin.id);
+		const category = await updateCategory(payload, admin.id);
 		await getPosts().refresh();
 		return { category };
 	} catch (err) {
@@ -360,12 +367,12 @@ export const getTagsRpc = query(async () => {
 	}
 });
 
-export const createTagRpc = command('unchecked', async (payload: unknown) => {
+export const createTagRpc = command(tagCreateSchema, async (payload) => {
 	try {
 		const event = getRequestEvent();
 		const admin = requireAdmin(event);
 		await guardWriteRateLimit(admin.id);
-		const tag = await createTag(payload as TagCreateInput, admin.id);
+		const tag = await createTag(payload, admin.id);
 		await getPosts().refresh();
 		return { tag };
 	} catch (err) {
@@ -373,12 +380,12 @@ export const createTagRpc = command('unchecked', async (payload: unknown) => {
 	}
 });
 
-export const updateTagRpc = command('unchecked', async (payload: unknown) => {
+export const updateTagRpc = command(tagUpdateSchema, async (payload) => {
 	try {
 		const event = getRequestEvent();
 		const admin = requireAdmin(event);
 		await guardWriteRateLimit(admin.id);
-		const tag = await updateTag(payload as TagUpdateInput, admin.id);
+		const tag = await updateTag(payload, admin.id);
 		await getPosts().refresh();
 		return { tag };
 	} catch (err) {
@@ -414,12 +421,12 @@ export const getAuthorsRpc = query(async () => {
 	}
 });
 
-export const createAuthorRpc = command('unchecked', async (payload: unknown) => {
+export const createAuthorRpc = command(authorCreateSchema, async (payload) => {
 	try {
 		const event = getRequestEvent();
 		const admin = requireAdmin(event);
 		await guardWriteRateLimit(admin.id);
-		const author = await createAuthor(payload as AuthorCreateInput, admin.id);
+		const author = await createAuthor(payload, admin.id);
 		await getPosts().refresh();
 		return { author };
 	} catch (err) {
@@ -427,12 +434,12 @@ export const createAuthorRpc = command('unchecked', async (payload: unknown) => 
 	}
 });
 
-export const updateAuthorRpc = command('unchecked', async (payload: unknown) => {
+export const updateAuthorRpc = command(authorUpdateSchema, async (payload) => {
 	try {
 		const event = getRequestEvent();
 		const admin = requireAdmin(event);
 		await guardWriteRateLimit(admin.id);
-		const author = await updateAuthor(payload as AuthorUpdateInput, admin.id);
+		const author = await updateAuthor(payload, admin.id);
 		await getPosts().refresh();
 		return { author };
 	} catch (err) {

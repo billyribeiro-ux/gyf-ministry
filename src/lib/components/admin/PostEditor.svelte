@@ -5,7 +5,8 @@
 	import PostEditorTopBar from './PostEditorTopBar.svelte';
 	import PostEditorMainColumn from './PostEditorMainColumn.svelte';
 	import PostEditorSidebar from './PostEditorSidebar.svelte';
-	import MediaLibrary, { type MediaInsertPayload } from './MediaLibrary.svelte';
+	import MediaLibrary from './MediaLibrary.svelte';
+	import type { MediaInsertPayload } from './media-insert.ts';
 	import RevisionDiffViewer from './RevisionDiffViewer.svelte';
 	import ConfirmDialog from './ConfirmDialog.svelte';
 	import {
@@ -34,7 +35,13 @@
 	} from '#lib/shared/seo/content-transform';
 	import { META_TITLE_MAX } from '#lib/shared/seo/meta-budget';
 	import { getSeoScore } from '#lib/shared/seo/score';
-	import type { PostStatus } from '#lib/shared/schemas/posts';
+	import {
+		postCreateSchema,
+		postUpdateSchema,
+		postQuickUpdateSchema,
+		postAutosaveSchema,
+		type PostStatus
+	} from '#lib/shared/schemas/posts';
 	import {
 		createPostRpc,
 		updatePostRpc,
@@ -539,7 +546,7 @@
 			});
 
 			if (!form.id) {
-				const res = await createPostRpc(payload as unknown as Parameters<typeof createPostRpc>[0]);
+				const res = await createPostRpc(payload);
 				const created = res.post as unknown as Record<string, unknown>;
 				const snapshotAfterSave = serializeEditorSnapshot(form);
 				const modifiedDuringInFlightSave = snapshotBeforeSave !== snapshotAfterSave;
@@ -582,7 +589,7 @@
 					onPostCreated(form.id);
 				}
 			} else {
-				const res = await updatePostRpc(payload as unknown as Parameters<typeof updatePostRpc>[0]);
+				const res = await updatePostRpc(payload);
 				const updated = res.post as unknown as Record<string, unknown>;
 				const snapshotAfterSave = serializeEditorSnapshot(form);
 				const modifiedDuringInFlightSave = snapshotBeforeSave !== snapshotAfterSave;

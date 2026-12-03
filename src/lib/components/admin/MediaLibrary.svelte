@@ -25,19 +25,7 @@
 		type MediaUsageRef
 	} from './media-client';
 	import './media-library.css';
-
-	/** Payload shape and value names are a contract: docs/MEDIA_UI_CONTRACT.md. */
-	export interface MediaInsertPayload {
-		item: MediaItem;
-		url: string;
-		width: number | null;
-		height: number | null;
-		alt: string;
-		caption: string;
-		size: 'thumbnail' | 'medium' | 'large' | 'full';
-		align: 'left' | 'center' | 'right' | 'full';
-		linkUrl: string;
-	}
+	import type { MediaInsertPayload } from './media-insert.ts';
 
 	interface Props {
 		mode?: 'modal' | 'page';

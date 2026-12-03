@@ -116,10 +116,16 @@
 		open: visible && altEditRequest > 0,
 		forAnchor: untrack(() => anchor)
 	});
-	let draftAlt = $derived(alt);
-	let draftTitle = $derived(title);
-	let draftCaption = $derived(caption);
-	let draftDescription = $derived(description);
+	// Drafts capture the prop values on mount and are explicitly resynced by resetDrafts()
+	// whenever editingDetails opens (see svelte-ignore below).
+	// svelte-ignore state_referenced_locally
+	let draftAlt = $state(alt);
+	// svelte-ignore state_referenced_locally
+	let draftTitle = $state(title);
+	// svelte-ignore state_referenced_locally
+	let draftCaption = $state(caption);
+	// svelte-ignore state_referenced_locally
+	let draftDescription = $state(description);
 	const editingDetails = $derived(
 		visible && editingState.open && editingState.forAnchor === anchor
 	);
